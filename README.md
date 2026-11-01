@@ -322,7 +322,7 @@ If you use `dnsr` in your research, please cite it. The entry below is what `cit
 - *Monte Carlo Fair Value Analysis for Loan Pools* — develops the DNS theory
   this package implements, from the Nelson-Siegel decomposition through SDE
   simulation. Its worked examples run on `dnsr`; the chapter code is at
-  [mc-fair-value-book](https://github.com/ambientpointcorp/mc-fair-value-book).
+  [mc-fair-value-examples](https://github.com/ambientpointcorp/mc-fair-value-examples).
 
 ## License
 
