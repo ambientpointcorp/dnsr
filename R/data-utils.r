@@ -21,9 +21,17 @@
 #'   a request already on disk is read from there instead of being re-fetched.
 #'   \code{NULL} (the default) disables caching.
 #'
-#' @return A data.frame with date and yield value columns.
+#' @return A data.frame with columns \code{date} and \code{value}. \code{value}
+#'   is in FRED's native units for the series, unconverted: for the Treasury
+#'   constant-maturity yields (\code{DGS*}) that is percent, so 4.25 means
+#'   4.25 percent.
 #'
 #' @details
+#' This is a raw-source adapter: it returns what FRED publishes, in FRED's
+#' units. Everything downstream works in decimals; use
+#' \code{\link{get_treasury_yield_data}}, which converts at the boundary, for
+#' yields ready to fit.
+#'
 #' Requires a FRED API key which can be obtained free at https://fred.stlouisfed.org/docs/api/api_key.html
 #' Set the environment variable fred_api_key or pass it directly to the function.
 #'
@@ -169,7 +177,12 @@ fetch_fred_series <- function(series_id, api_key = NULL, start_date = NULL,
 #'   "1MO", "2MO", "3MO", "6MO", "1", "2", "3", "5", "7", "10", "20", "30".
 #' @param start_date Date or character in "YYYY-MM-DD" format. The earliest date to include.
 #' @param end_date Date or character in "YYYY-MM-DD" format. The latest date to include.
-#' @param convert_to_decimal Logical. If TRUE, convert yields from percentages to decimal format.
+#' @param convert_to_decimal Deprecated. Logical. \code{TRUE} (the default)
+#'   converts FRED's percent yields to decimals, which is the unit every other
+#'   dnsr function expects. \code{FALSE} returns percent and is deprecated as
+#'   of 0.8.0: it warns, and percent output will be removed in a future
+#'   version, along with this argument. Callers that need FRED's raw percent
+#'   values can use \code{\link{fetch_fred_series}}.
 #' @param verbose Logical. If TRUE, print processing information.
 #' @param fill_missing Logical, or one of \code{"forward"} / \code{"none"}. If TRUE
 #'   (the default) gaps are filled by carrying the last observation forward in
@@ -186,7 +199,8 @@ fetch_fred_series <- function(series_id, api_key = NULL, start_date = NULL,
 #'
 #' @return A data.frame with processed yield curve data where:
 #'   - The first column is 'Date' containing the observation dates.
-#'   - Subsequent columns contain yield values for different maturities.
+#'   - Subsequent columns contain yield values for different maturities, as
+#'     decimals (0.0425 for 4.25 percent).
 #'   - Column names represent maturities in years.
 #'
 #' @details
@@ -236,6 +250,16 @@ get_treasury_yield_data <- function(api_key = NULL,
   # Parameter validation
   date_order <- match.arg(date_order)
   checkmate::assert_logical(convert_to_decimal, len = 1)
+  if (!isTRUE(convert_to_decimal)) {
+    warning(warningCondition(
+      paste0("`convert_to_decimal = FALSE` is deprecated as of dnsr 0.8.0 ",
+             "and percent output will be removed in a future version. ",
+             "dnsr works in decimal yields throughout; use ",
+             "fetch_fred_series() for FRED's raw percent values."),
+      class = c("dnsr_deprecated", "deprecatedWarning"),
+      call = sys.call()
+    ))
+  }
   checkmate::assert_logical(verbose, len = 1)
   checkmate::assert_character(maturities, min.len = 1)
   checkmate::assert_numeric(max_gap, lower = 0, len = 1)
@@ -352,7 +376,8 @@ get_treasury_yield_data <- function(api_key = NULL,
   # Rename date column to Date for consistency
   names(yield_data)[names(yield_data) == "date"] <- "Date"
 
-  # Convert to decimal if requested (FRED data is already in percentage form)
+  # FRED publishes yields in percent. Convert here, once, at the boundary:
+  # everything downstream of this function works in decimals.
   if (convert_to_decimal) {
     log_info("Converting yields from percentage to decimal...")
     for (col in setdiff(names(yield_data), "Date")) {

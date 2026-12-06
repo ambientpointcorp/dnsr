@@ -161,13 +161,44 @@ test_that("get_treasury_yield_data assembles, converts and orders the panel", {
   )
   expect_equal(ascending$Date, sort(dates))
 
-  # convert_to_decimal = FALSE leaves percentage points alone.
-  raw <- get_treasury_yield_data(
-    api_key = "unused", maturities = c("10"),
-    start_date = "2024-01-02", end_date = "2024-01-05",
-    cache_dir = cache_dir, convert_to_decimal = FALSE
+  # convert_to_decimal = FALSE still leaves percentage points alone, for now,
+  # but is deprecated and says so.
+  expect_warning(
+    raw <- get_treasury_yield_data(
+      api_key = "unused", maturities = c("10"),
+      start_date = "2024-01-02", end_date = "2024-01-05",
+      cache_dir = cache_dir, convert_to_decimal = FALSE
+    ),
+    class = "deprecatedWarning"
   )
   expect_equal(max(raw[["10"]]), 4.05)
+})
+
+test_that("convert_to_decimal = FALSE warns that percent output is going", {
+  dates <- as.Date("2024-01-02") + 0:3
+  cache_dir <- seed_cache(
+    list(DGS10 = data.frame(date = dates, "10" = c(3.95, 3.99, 4.01, 4.05),
+                            check.names = FALSE)),
+    "2024-01-02", "2024-01-05"
+  )
+  on.exit(unlink(cache_dir, recursive = TRUE), add = TRUE)
+  args <- list(api_key = "unused", maturities = "10",
+               start_date = "2024-01-02", end_date = "2024-01-05",
+               cache_dir = cache_dir)
+
+  expect_warning(
+    do.call(get_treasury_yield_data, c(args, convert_to_decimal = FALSE)),
+    "deprecated.*percent output will be removed",
+    class = "dnsr_deprecated"
+  )
+
+  # The decimal default, explicit or not, is silent and returns decimals.
+  expect_no_warning(
+    dec <- do.call(get_treasury_yield_data, c(args, convert_to_decimal = TRUE))
+  )
+  expect_no_warning(dflt <- do.call(get_treasury_yield_data, args))
+  expect_equal(dec, dflt)
+  expect_true(all(dflt[["10"]] < 1))
 })
 
 test_that("get_treasury_yield_data fills gaps forward and honours max_gap", {

@@ -310,7 +310,7 @@ If you use `dnsr` in your research, please cite it. The entry below is what `cit
   title = {dnsr: Dynamic Nelson-Siegel Term Structure Model},
   author = {Ariel {R. H.}},
   year = {2025},
-  note = {R package version 0.7.0},
+  note = {R package version 0.8.0},
   url = {https://github.com/ambientpointcorp/dnsr},
 }
 ```

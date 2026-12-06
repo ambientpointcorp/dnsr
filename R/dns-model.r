@@ -12,7 +12,9 @@
 #' Fits the Nelson-Siegel model to a single yield curve (cross-section) for a specific date.
 #'
 #' @param maturities Numeric vector. The maturities (in years) for the yield curve points.
-#' @param yields Numeric vector. The yield values corresponding to the maturities.
+#' @param yields Numeric vector. The yield values corresponding to the
+#'   maturities, as decimals (0.0425 for 4.25 percent). See Details on input
+#'   in percentage points.
 #' @param initial_lambda Numeric. Initial value for the decay parameter lambda,
 #'   per unit of maturity, and the value used outright when
 #'   \code{lambda_constraint = "fixed"}. Maturities here are in years, and the
@@ -99,13 +101,14 @@
 #' \code{\link[stats]{optimize}}. Beta bounds are not consulted, since the
 #' linear solve is exact.
 #'
-#' The default bounds are written for yields in decimal form. When they are
-#' left at their defaults and the data is evidently on another scale (yields in
-#' percentage points, say), the beta box is widened to cover the data rather
-#' than clamping the level factor: L-BFGS-B reports convergence at a bound, so
-#' a clamped fit would otherwise be returned with \code{success = TRUE}. Any
-#' parameter that does come to rest on a bound is reported in \code{at_bound}
-#' and raises a warning.
+#' Yields are expected as decimals, and the default bounds are written for
+#' that scale. Percentage-point input is tolerated rather than supported: when
+#' the bounds are left at their defaults and the data is evidently on another
+#' scale (yields in percentage points, say), the beta box is widened to cover
+#' the data rather than clamping the level factor: L-BFGS-B reports
+#' convergence at a bound, so a clamped fit would otherwise be returned with
+#' \code{success = TRUE}. Any parameter that does come to rest on a bound is
+#' reported in \code{at_bound} and raises a warning.
 #'
 #' @examples
 #' maturities <- c(0.25, 0.5, 1, 2, 3, 5, 7, 10, 20, 30)
@@ -433,7 +436,8 @@ fit_ns_model <- function(maturities, yields,
 #'
 #' @param yield_data Data frame. The yield curve data with a 'Date' column and
 #'   remaining columns containing yield values for different maturities, named
-#'   by maturity in years.
+#'   by maturity in years. Yields are decimals (0.0425 for 4.25 percent), as
+#'   returned by \code{\link{get_treasury_yield_data}}.
 #' @param n_days Integer. Number of most recent dates to include in the fitting.
 #'   The window is selected by date, so it does not depend on the row order of
 #'   \code{yield_data}.
@@ -484,7 +488,9 @@ fit_ns_model <- function(maturities, yields,
 #'     column of \code{yield_data}. Maturities that were missing on a given
 #'     date are \code{NA}.
 #'   - maturities: Vector of maturities in years.
-#'   - success_rate: Percentage of successful model fits.
+#'   - success_rate: Share of attempted dates that were fitted, as a decimal
+#'     in \code{[0, 1]} (0.9 means 90 percent). Before version 0.8.0 this was
+#'     a percentage on \code{[0, 100]}.
 #'   - failures: Data frame of dates that could not be fitted, with the reason.
 #'   - at_bound: Logical matrix, one row per retained date and one column per
 #'     parameter, marking fits that came to rest on a bound. Those dates'
@@ -739,8 +745,10 @@ fit_dns_model <- function(yield_data, n_days = 60, parallel = FALSE,
     ))
   }
 
-  # Success rate over every date attempted, before any rows are dropped.
-  success_rate <- successful_fits / length(dates) * 100
+  # Success rate over every date attempted, before any rows are dropped. A
+  # decimal share, like every rate this package returns; print methods scale
+  # it to percent for display.
+  success_rate <- successful_fits / length(dates)
 
   # Drop unfitted dates. These rows carry NA, not zero: a pre-sized numeric
   # frame would leave them as 0 and they would survive every NA filter.

@@ -290,7 +290,8 @@ two_step_estimates <- function(betas, dt) {
 #'
 #' @param yield_data Data frame. Yield curve panel with a \code{Date} column
 #'   and one column per maturity, named by maturity in years -- the same shape
-#'   \code{\link{fit_dns_model}} takes.
+#'   \code{\link{fit_dns_model}} takes. Yields are decimals (0.0425 for 4.25
+#'   percent).
 #' @param n_days Integer or NULL. Use only the most recent \code{n_days}
 #'   dates. NULL (the default) uses all of them.
 #' @param sampling Character. \code{"monthly"} (the default) keeps the last

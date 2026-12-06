@@ -110,7 +110,7 @@ test_that("unfittable dates are dropped, not left as zero-factor rows", {
 
   expect_false(bad_date %in% fit$parameters$Date)
   expect_equal(nrow(fit$parameters), 9)
-  expect_equal(fit$success_rate, 90)
+  expect_equal(fit$success_rate, 0.9)
 
   # Nothing zeroed: a pre-sized numeric frame would leave beta = 0 here and
   # every is.na() filter downstream would pass it through.
@@ -660,4 +660,39 @@ test_that("omitting the bounds leaves fit_ns_model's own defaults in force", {
   # [-0.1, 0.2]; the widening is what keeps it off a bound.
   expect_false(any(fit$at_bound[, c("beta1", "beta2", "beta3")]))
   expect_gt(max(fit$parameters$beta1), 1)
+})
+
+
+# ---- rates as decimals --------------------------------------------------------
+
+test_that("success_rate is a decimal share and is shown as a percent", {
+  panel <- ns_panel(20)
+  panel[15, -1] <- NA
+
+  fit <- suppressWarnings(
+    fit_dns_model(panel, n_days = 10, show_progress = FALSE)
+  )
+
+  # Nine of ten dates fitted: 0.9, not 90.
+  expect_gte(fit$success_rate, 0)
+  expect_lte(fit$success_rate, 1)
+  expect_equal(fit$success_rate, 0.9)
+
+  # summary() carries the decimal through unchanged.
+  smry <- summary(fit)
+  expect_equal(smry$success_rate, 0.9)
+
+  # Display, and only display, scales to percent.
+  printed <- capture.output(print(fit))
+  expect_true(any(grepl("success rate +90\\.0%", printed)))
+  expect_false(any(grepl("0\\.9%", printed)))
+
+  printed_summary <- capture.output(print(smry))
+  expect_true(any(grepl("90\\.0% fitted", printed_summary)))
+})
+
+test_that("a fully fitted panel reports a success_rate of 1", {
+  fit <- fit_dns_model(ns_panel(10), n_days = 10, show_progress = FALSE)
+  expect_identical(fit$success_rate, 1)
+  expect_true(any(grepl("success rate +100\\.0%", capture.output(print(fit)))))
 })

@@ -28,7 +28,12 @@ get_treasury_yield_data(
 
 \item{end_date}{Date or character in "YYYY-MM-DD" format. The latest date to include.}
 
-\item{convert_to_decimal}{Logical. If TRUE, convert yields from percentages to decimal format.}
+\item{convert_to_decimal}{Deprecated. Logical. \code{TRUE} (the default)
+converts FRED's percent yields to decimals, which is the unit every other
+dnsr function expects. \code{FALSE} returns percent and is deprecated as
+of 0.8.0: it warns, and percent output will be removed in a future
+version, along with this argument. Callers that need FRED's raw percent
+values can use \code{\link{fetch_fred_series}}.}
 
 \item{verbose}{Logical. If TRUE, print processing information.}
 
@@ -53,7 +58,8 @@ are left as \code{NA}. Defaults to \code{Inf}, which fills every gap.}
 A data.frame with processed yield curve data where:
 \itemize{
 \item The first column is 'Date' containing the observation dates.
-\item Subsequent columns contain yield values for different maturities.
+\item Subsequent columns contain yield values for different maturities, as
+decimals (0.0425 for 4.25 percent).
 \item Column names represent maturities in years.
 }
 }

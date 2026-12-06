@@ -22,7 +22,8 @@ fit_dns_model(
 \arguments{
 \item{yield_data}{Data frame. The yield curve data with a 'Date' column and
 remaining columns containing yield values for different maturities, named
-by maturity in years.}
+by maturity in years. Yields are decimals (0.0425 for 4.25 percent), as
+returned by \code{\link{get_treasury_yield_data}}.}
 
 \item{n_days}{Integer. Number of most recent dates to include in the fitting.
 The window is selected by date, so it does not depend on the row order of
@@ -85,7 +86,9 @@ A list containing:
 column of \code{yield_data}. Maturities that were missing on a given
 date are \code{NA}.
 \item maturities: Vector of maturities in years.
-\item success_rate: Percentage of successful model fits.
+\item success_rate: Share of attempted dates that were fitted, as a decimal
+in \code{[0, 1]} (0.9 means 90 percent). Before version 0.8.0 this was
+a percentage on \code{[0, 100]}.
 \item failures: Data frame of dates that could not be fitted, with the reason.
 \item at_bound: Logical matrix, one row per retained date and one column per
 parameter, marking fits that came to rest on a bound. Those dates'

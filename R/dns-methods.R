@@ -60,7 +60,7 @@ print.dns_fit <- function(x, ...) {
               max(params$rmse, na.rm = TRUE) * 10000))
   cat(sprintf("  lambda            %.4f median\n",
               stats::median(params$lambda, na.rm = TRUE)))
-  cat(sprintf("  success rate      %.1f%%\n", x$success_rate))
+  cat(sprintf("  success rate      %.1f%%\n", x$success_rate * 100))
 
   if (!is.null(x$failures) && nrow(x$failures) > 0) {
     cat(sprintf("  unfitted dates    %d (see $failures)\n", nrow(x$failures)))
@@ -108,7 +108,8 @@ summary.dns_fit <- function(object, ...) {
 print.summary.dns_fit <- function(x, ...) {
   cat("Dynamic Nelson-Siegel fit\n")
   cat(sprintf("  %d curves, %s to %s, %.1f%% fitted\n", x$n_curves,
-              format(x$period[1]), format(x$period[2]), x$success_rate))
+              format(x$period[1]), format(x$period[2]),
+              x$success_rate * 100))
   cat("\nFactors:\n")
   print(round(x$factors, 5))
   cat("\nFit error (basis points):\n")

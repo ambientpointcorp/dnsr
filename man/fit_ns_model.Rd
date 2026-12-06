@@ -19,7 +19,9 @@ fit_ns_model(
 \arguments{
 \item{maturities}{Numeric vector. The maturities (in years) for the yield curve points.}
 
-\item{yields}{Numeric vector. The yield values corresponding to the maturities.}
+\item{yields}{Numeric vector. The yield values corresponding to the
+maturities, as decimals (0.0425 for 4.25 percent). See Details on input
+in percentage points.}
 
 \item{initial_lambda}{Numeric. Initial value for the decay parameter lambda,
 per unit of maturity, and the value used outright when
@@ -123,13 +125,14 @@ alone, minimised over \code{[lower_bounds[4], upper_bounds[4]]} by
 \code{\link[stats]{optimize}}. Beta bounds are not consulted, since the
 linear solve is exact.
 
-The default bounds are written for yields in decimal form. When they are
-left at their defaults and the data is evidently on another scale (yields in
-percentage points, say), the beta box is widened to cover the data rather
-than clamping the level factor: L-BFGS-B reports convergence at a bound, so
-a clamped fit would otherwise be returned with \code{success = TRUE}. Any
-parameter that does come to rest on a bound is reported in \code{at_bound}
-and raises a warning.
+Yields are expected as decimals, and the default bounds are written for
+that scale. Percentage-point input is tolerated rather than supported: when
+the bounds are left at their defaults and the data is evidently on another
+scale (yields in percentage points, say), the beta box is widened to cover
+the data rather than clamping the level factor: L-BFGS-B reports
+convergence at a bound, so a clamped fit would otherwise be returned with
+\code{success = TRUE}. Any parameter that does come to rest on a bound is
+reported in \code{at_bound} and raises a warning.
 }
 \examples{
 maturities <- c(0.25, 0.5, 1, 2, 3, 5, 7, 10, 20, 30)

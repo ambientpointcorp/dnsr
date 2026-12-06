@@ -165,7 +165,7 @@ test_that("fit_dns_model handles time series data correctly", {
   
   # Check success rate
   expect_gte(dns_result$success_rate, 0)
-  expect_lte(dns_result$success_rate, 100)
+  expect_lte(dns_result$success_rate, 1)
 })
 
 test_that("estimate_dns_dynamics calculates correct parameters", {

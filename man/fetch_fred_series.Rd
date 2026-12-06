@@ -34,7 +34,10 @@ a request already on disk is read from there instead of being re-fetched.
 \code{NULL} (the default) disables caching.}
 }
 \value{
-A data.frame with date and yield value columns.
+A data.frame with columns \code{date} and \code{value}. \code{value}
+is in FRED's native units for the series, unconverted: for the Treasury
+constant-maturity yields (\code{DGS*}) that is percent, so 4.25 means
+4.25 percent.
 }
 \description{
 Functions for downloading and processing U.S. Treasury yield curve data from FRED API.
@@ -42,6 +45,11 @@ Functions for downloading and processing U.S. Treasury yield curve data from FRE
 Downloads U.S. Treasury yield data for specific maturities from the Federal Reserve Economic Data (FRED) API.
 }
 \details{
+This is a raw-source adapter: it returns what FRED publishes, in FRED's
+units. Everything downstream works in decimals; use
+\code{\link{get_treasury_yield_data}}, which converts at the boundary, for
+yields ready to fit.
+
 Requires a FRED API key which can be obtained free at https://fred.stlouisfed.org/docs/api/api_key.html
 Set the environment variable fred_api_key or pass it directly to the function.
 

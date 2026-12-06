@@ -1,3 +1,42 @@
+# dnsr 0.8.0
+
+## Rates are decimals everywhere
+
+Every rate or share dnsr returns or accepts is now a decimal, so 0.0425 is
+4.25 percent. Only printed and plotted output shows a percent sign, and it
+multiplies by 100 to do so. Basis-point fields (`rmse_bp` and the like) are
+unchanged.
+
+### Breaking change
+
+- `fit_dns_model()$success_rate` is now the share of attempted dates that were
+  fitted, on `[0, 1]`, not a percentage on `[0, 100]`. A fit of nine dates in
+  ten now reports `0.9` where it used to report `90`. `summary()` passes the
+  decimal through. `print()` on the fit and on its summary still shows
+  `90.0%`. Callers that compared `success_rate` against a percentage threshold,
+  such as `success_rate < 95`, need to compare against a decimal instead
+  (`success_rate < 0.95`).
+
+### Deprecation
+
+- `get_treasury_yield_data(convert_to_decimal = FALSE)`, which returned
+  FRED's yields in percent, is deprecated. It still works in this version but
+  raises a warning of class `deprecatedWarning` (and `dnsr_deprecated`).
+  Percent output, and the argument with it, will be removed in a future
+  version. The default, `TRUE`, is unchanged and does not warn, so callers
+  that never set the argument, `get_calibrated_dns_params()` among them, are
+  unaffected. For FRED's raw percent values, call `fetch_fred_series()`.
+
+### Documentation
+
+- `fetch_fred_series()` now documents that it returns FRED's native units
+  unconverted (percent for the `DGS*` Treasury yields), and points to
+  `get_treasury_yield_data()` as the decimal interface.
+- `fit_ns_model()`, `fit_dns_model()` and `estimate_dns_state_space()` now say
+  that yields are expected as decimals. `fit_ns_model()` still tolerates
+  percentage-point input by widening its default beta bounds, as before; the
+  documentation now describes that as tolerated rather than supported.
+
 # dnsr 0.7.0
 
 ## One-step state-space estimation
